@@ -168,14 +168,6 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
                 <button 
                   type="button" 
                   class="tab-btn" 
-                  [class.active]="activeTab === 'size-chart'" 
-                  (click)="setTab('size-chart')"
-                  role="tab">
-                  Size Chart
-                </button>
-                <button 
-                  type="button" 
-                  class="tab-btn" 
                   [class.active]="activeTab === 'reviews'" 
                   (click)="setTab('reviews')"
                   role="tab">
@@ -278,75 +270,7 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
                 </div>
               }
 
-              <!-- Tab 3: Size Chart -->
-              @if (activeTab === 'size-chart') {
-                <div class="tab-content fade-in">
-                  <div class="chart-header-row">
-                    <span class="chart-tip">Tip: Click any size row to choose that size directly.</span>
-                    <div class="unit-toggle">
-                      <button type="button" class="unit-btn" [class.active]="sizeUnit === 'in'" (click)="sizeUnit = 'in'">Inches</button>
-                      <button type="button" class="unit-btn" [class.active]="sizeUnit === 'cm'" (click)="sizeUnit = 'cm'">CM</button>
-                    </div>
-                  </div>
-
-                  <div class="table-scroll-wrap">
-                    <table class="size-table">
-                      <thead>
-                        <tr>
-                          <th>Size</th>
-                          <th>Chest ({{ sizeUnit }})</th>
-                          <th>Waist ({{ sizeUnit }})</th>
-                          <th>Length ({{ sizeUnit }})</th>
-                          <th>Height</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (row of sizeChartData; track row.size) {
-                          <tr [class.selected-row]="selectedSize === row.size" (click)="selectedSize = row.size">
-                            <td>
-                              <strong class="size-cell">{{ row.size }}</strong>
-                              @if (selectedSize === row.size) {
-                                <span class="active-badge">Selected</span>
-                              }
-                            </td>
-                            <td>{{ sizeUnit === 'in' ? row.chestIn : row.chestCm }}</td>
-                            <td>{{ sizeUnit === 'in' ? row.waistIn : row.waistCm }}</td>
-                            <td>{{ sizeUnit === 'in' ? row.lengthIn : row.lengthCm }}</td>
-                            <td>{{ row.heightCm }}</td>
-                            <td>
-                              <button 
-                                type="button" 
-                                class="pick-size-btn" 
-                                [class.is-current]="selectedSize === row.size" 
-                                (click)="selectedSize = row.size; $event.stopPropagation()">
-                                {{ selectedSize === row.size ? 'Selected' : 'Select' }}
-                              </button>
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div class="how-to-measure-box">
-                    <div class="measure-title">📏 How to Measure:</div>
-                    <div class="measure-items">
-                      <div class="measure-item">
-                        <strong>Chest:</strong> Measure around fullest part of chest, keeping tape snug under arms.
-                      </div>
-                      <div class="measure-item">
-                        <strong>Waist:</strong> Measure around the natural waistline.
-                      </div>
-                      <div class="measure-item">
-                        <strong>Length:</strong> Measure from high shoulder point down to desired hemline.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-
-              <!-- Tab 4: Reviews -->
+              <!-- Tab 3: Reviews -->
               @if (activeTab === 'reviews') {
                 <div class="tab-content fade-in">
                   <div class="reviews-header-card">
@@ -2189,7 +2113,7 @@ export class ProductDetailsComponent implements OnInit {
   availableSizes = ['1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y', '6-8Y'];
 
   // Tabs state
-  activeTab: 'details' | 'specs' | 'size-chart' | 'reviews' = 'details';
+  activeTab: 'details' | 'specs' | 'reviews' = 'details';
 
   // Size chart state
   sizeUnit: 'in' | 'cm' = 'in';
@@ -2383,7 +2307,7 @@ export class ProductDetailsComponent implements OnInit {
     return '★'.repeat(r) + '☆'.repeat(5 - r);
   }
 
-  setTab(tab: 'details' | 'specs' | 'size-chart' | 'reviews', scrollIntoView = false) {
+  setTab(tab: 'details' | 'specs' | 'reviews', scrollIntoView = false) {
     this.activeTab = tab;
     // Scroll smoothly to specs tabs if explicitly requested (e.g., clicking rating row)
     if (scrollIntoView) {

@@ -66,6 +66,24 @@ interface NotificationItem {
             </div>
           </div>
 
+          <div class="mobile-account-nav">
+            <span class="mobile-nav-label">Account section</span>
+            <details #mobileAccountMenu>
+              <summary>{{ activeTabLabel }} <span class="menu-chevron" aria-hidden="true"></span></summary>
+              <div class="mobile-nav-options">
+                @for (item of mobileNavItems; track item.value) {
+                  <button
+                    type="button"
+                    [class.active]="activeTab === item.value"
+                    [class.logout-option]="item.value === 'logout'"
+                    (click)="onMobileNavChange(item.value); mobileAccountMenu.open = false">
+                    {{ item.label }}
+                  </button>
+                }
+              </div>
+            </details>
+          </div>
+
           <div class="account-nav-card">
             <ul class="nav-list">
               <li>
@@ -573,6 +591,10 @@ interface NotificationItem {
       }
     }
 
+    .mobile-account-nav {
+      display: none;
+    }
+
     /* Main Content Area */
     .account-main {
       background: #FFFFFF;
@@ -1077,6 +1099,130 @@ interface NotificationItem {
         .full-width { grid-column: span 1; }
       }
     }
+
+    @media (max-width: 600px) {
+      .account-page {
+        padding: 16px 16px 60px;
+      }
+
+      .account-layout {
+        gap: 14px;
+      }
+
+      .user-greeting-card {
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+
+      .account-nav-card {
+        display: none;
+      }
+
+      .mobile-account-nav {
+        display: block;
+        position: relative;
+        z-index: 5;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+
+        .mobile-nav-label {
+          display: block;
+          margin-bottom: 6px;
+        }
+
+        details {
+          position: relative;
+        }
+
+        summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          min-height: 44px;
+          padding: 10px 14px;
+          border: 1px solid #FFE4EE;
+          border-radius: 12px;
+          background: #FFFFFF;
+          color: #1E293B;
+          font-size: 14px;
+          cursor: pointer;
+          list-style: none;
+
+          &::-webkit-details-marker { display: none; }
+        }
+
+        .menu-chevron {
+          width: 8px;
+          height: 8px;
+          border-right: 2px solid #475569;
+          border-bottom: 2px solid #475569;
+          transform: rotate(45deg);
+          transition: transform 0.2s ease;
+        }
+
+        details[open] .menu-chevron {
+          transform: rotate(225deg);
+        }
+
+        .mobile-nav-options {
+          position: absolute;
+          top: calc(100% + 6px);
+          left: 0;
+          right: 0;
+          max-height: min(360px, 55vh);
+          overflow-y: auto;
+          padding: 6px;
+          border: 1px solid #FFE4EE;
+          border-radius: 12px;
+          background: #FFFFFF;
+          box-shadow: 0 12px 28px rgba(24, 38, 59, 0.14);
+
+          button {
+            display: block;
+            width: 100%;
+            min-height: 40px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #334155;
+            font: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+
+            &:hover, &.active {
+              background: #FFF0F5;
+              color: #FF4081;
+            }
+
+            &.logout-option {
+              color: #DC2626;
+            }
+          }
+        }
+      }
+
+      .account-main {
+        min-width: 0;
+        padding: 20px 16px;
+      }
+
+      .status-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+
+        .status-tab {
+          min-width: 0;
+          min-height: 40px;
+          padding: 8px;
+          white-space: nowrap;
+        }
+      }
+    }
   `]
 })
 export class ProfileComponent implements OnInit {
@@ -1087,6 +1233,20 @@ export class ProfileComponent implements OnInit {
   router = inject(Router);
 
   activeTab: ProfileTab = 'profile';
+  mobileNavItems = [
+    { value: 'profile', label: 'My Profile' },
+    { value: 'orders', label: 'My Orders' },
+    { value: 'addresses', label: 'Saved Addresses' },
+    { value: 'cards', label: 'Saved Cards & UPI' },
+    { value: 'reviews', label: 'My Reviews & Ratings' },
+    { value: 'notifications', label: 'All Notifications' },
+    { value: 'wishlist', label: 'My Wishlist' },
+    { value: 'logout', label: 'Logout' }
+  ];
+
+  get activeTabLabel(): string {
+    return this.mobileNavItems.find(item => item.value === this.activeTab)?.label || 'Account section';
+  }
 
   profileName = '';
   profilePhone = '';
@@ -1282,6 +1442,16 @@ export class ProfileComponent implements OnInit {
       queryParams: { tab },
       queryParamsHandling: 'merge'
     });
+  }
+
+  onMobileNavChange(value: string) {
+    if (value === 'logout') {
+      this.logout();
+    } else if (value === 'wishlist') {
+      this.router.navigate(['/wishlist']);
+    } else {
+      this.setTab(value as ProfileTab);
+    }
   }
 
   getInitials(): string {
