@@ -557,8 +557,8 @@ export class AdminAddProductComponent implements OnInit {
   categories: Category[] = [];
   availableSubCategories: SubCategory[] = [];
 
-  availableSizes = ['1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y', '6-8Y'];
-  selectedSizes = ['1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y', '6-8Y'];
+  availableSizes = ['1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y'];
+  selectedSizes = ['1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y'];
   newCustomSize = '';
   sizeMrpMap: { [size: string]: number | null } = {};
   sizePriceMap: { [size: string]: number | null } = {};
