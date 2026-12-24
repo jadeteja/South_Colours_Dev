@@ -812,12 +812,15 @@ export class HeaderComponent implements OnInit {
     try {
       const stored = localStorage.getItem('southcolours_recent_searches');
       if (stored) {
-        this.recentSearches = JSON.parse(stored);
+        const searches = JSON.parse(stored);
+        this.recentSearches = Array.isArray(searches)
+          ? searches.filter((term): term is string => typeof term === 'string')
+          : [];
       } else {
-        this.recentSearches = ['Lehenga', 'Anarkali', 'Kurta Set', 'Pattu Dress'];
+        this.recentSearches = [];
       }
     } catch {
-      this.recentSearches = ['Lehenga', 'Anarkali', 'Kurta Set'];
+      this.recentSearches = [];
     }
   }
 

@@ -75,8 +75,10 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
             <h1 class="product-title">{{ product.name }}</h1>
             
             <div class="rating-row" (click)="setTab('reviews', true)" role="button" tabindex="0" title="Click to view reviews">
-              <span class="stars">★★★★★</span>
-              <span class="rating-val">({{ reviews.length || product.reviewCount }} reviews)</span>
+              @if (reviews.length) {
+                <span class="stars">{{ getStars(averageReviewRating) }}</span>
+              }
+              <span class="rating-val">({{ reviews.length }} reviews)</span>
             </div>
 
             <div class="price-box">
@@ -91,7 +93,6 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
             <div class="selector-section">
               <div class="selector-header">
                 <span class="label">Size</span>
-                <button type="button" class="size-guide-btn" (click)="openSizeGuide()">Size Guide</button>
               </div>
               <div class="size-pills">
                 @for (size of availableSizes; track size) {
@@ -178,7 +179,7 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
                   [class.active]="activeTab === 'reviews'" 
                   (click)="setTab('reviews')"
                   role="tab">
-                  Reviews ({{ reviews.length || product.reviewCount }})
+                  Reviews ({{ reviews.length }})
                 </button>
               </div>
 
@@ -350,9 +351,13 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
                 <div class="tab-content fade-in">
                   <div class="reviews-header-card">
                     <div class="rating-big-col">
-                      <span class="big-score">4.9</span>
-                      <div class="stars-gold">★★★★★</div>
-                      <span class="based-on">Based on {{ reviews.length }} verified reviews</span>
+                      @if (reviews.length) {
+                        <span class="big-score">{{ averageReviewRating | number:'1.1-1' }}</span>
+                        <div class="stars-gold">{{ getStars(averageReviewRating) }}</div>
+                        <span class="based-on">Based on {{ reviews.length }} reviews</span>
+                      } @else {
+                        <span class="based-on">No reviews yet</span>
+                      }
                     </div>
                     <div class="write-review-cta">
                       <button type="button" class="btn-secondary write-btn" (click)="isWritingReview = !isWritingReview">
@@ -683,7 +688,7 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
       .main-image {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
         transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
         transform-origin: center center;
         will-change: transform;
@@ -1677,9 +1682,13 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
-        height: 290px;
-        max-height: 40vh;
+        height: auto;
         border-radius: 16px;
+
+        .main-image {
+          display: block;
+          height: auto;
+        }
       }
       .product-info-panel {
         width: 100%;
@@ -1911,8 +1920,6 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
         box-sizing: border-box;
       }
       .main-image-card {
-        height: 235px;
-        max-height: 35vh;
         border-radius: 14px;
         width: 100%;
         max-width: 100%;
@@ -2146,9 +2153,6 @@ import { Product, ProductVariant } from '../../core/models/ecommerce.models';
       .details-page {
         padding: 8px 14px 24px 14px;
       }
-      .main-image-card {
-        height: 205px;
-      }
       .thumbnails-col .thumb-btn {
         width: 42px;
         height: 48px;
@@ -2323,6 +2327,11 @@ export class ProductDetailsComponent implements OnInit {
 
   // Reviews state
   reviews: any[] = [];
+  get averageReviewRating(): number {
+    return this.reviews.length
+      ? this.reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / this.reviews.length
+      : 0;
+  }
   isWritingReview = false;
   newReview = {
     customerName: '',
@@ -2358,51 +2367,15 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   loadReviews(productId?: string) {
+    this.reviews = [];
     this.shopService.getReviews(productId).subscribe({
       next: (res) => {
-        if (res && res.length > 0) {
-          this.reviews = res.filter((r: any) => !productId || r.productId === productId || !r.productId);
-        }
-        if (this.reviews.length === 0) {
-          this.reviews = this.getDefaultReviews();
-        }
+        this.reviews = (res || []).filter((r: any) => !productId || r.productId === productId);
       },
       error: () => {
-        this.reviews = this.getDefaultReviews();
+        this.reviews = [];
       }
     });
-  }
-
-  getDefaultReviews() {
-    return [
-      {
-        id: 'rev-1',
-        customerName: 'Priya Sharma',
-        rating: 5,
-        title: 'Stunning quality and finish!',
-        comment: 'The fabric quality and zari border are even better than the pictures. Fits my 3-year old daughter perfectly!',
-        date: '2 days ago',
-        isVerifiedPurchase: true
-      },
-      {
-        id: 'rev-2',
-        customerName: 'Lakshmi Narayanan',
-        rating: 5,
-        title: 'Loved the traditional look & softness',
-        comment: 'Vibrant color and pure festive vibe. The soft cotton inner lining makes it very comfortable for sensitive skin without any itching.',
-        date: '1 week ago',
-        isVerifiedPurchase: true
-      },
-      {
-        id: 'rev-3',
-        customerName: 'Ananya Reddy',
-        rating: 5,
-        title: 'Boutique look at reasonable price',
-        comment: 'Quick delivery and secure packaging. Beautiful stitching details and temple border.',
-        date: '2 weeks ago',
-        isVerifiedPurchase: true
-      }
-    ];
   }
 
   getStars(rating: number): string {
